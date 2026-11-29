@@ -542,15 +542,16 @@ class Script:
         self._set_task_runtime_outcome(task=task, status='server_update_delayed', wait_until=delay_target)
         return True
 
-    def run(self, command: str) -> bool:
+    def run(self, command: str, force: bool = False) -> bool:
         """
         :param command:  大写驼峰命名的任务名字
+        :param force: 跳过「重启任务未启用」的检查，用于运行前的游戏恢复
         :return:
         """
         if command == 'start' or command == 'goto_main':
             logger.error(f'Invalid command `{command}`')
 
-        if command == 'Restart':
+        if command == 'Restart' and not force:
             self._ensure_restart_enabled()
         self._reset_task_runtime_outcome()
         from module.atom.click import RuleClick
@@ -717,7 +718,11 @@ class Script:
         self._cooperation.close()
 
     def _ensure_restart_enabled(self) -> None:
-        """所有重启入口均尊重任务启用开关，禁止绕过用户配置。"""
+        """异常重启等入口尊重任务启用开关，禁止绕过用户配置。
+
+        运行前的游戏恢复（`RuntimeController._run_game_recovery`）会以 force 方式
+        调用 Restart，不受此限制。
+        """
         if self.config.model.restart.scheduler.enable:
             return
         self._error_restart_pending = False

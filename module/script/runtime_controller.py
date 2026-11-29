@@ -225,7 +225,9 @@ class ScriptRuntimeController:
             logger.info('Desktop client logged in without restart, continue')
             return ScriptRuntimeDecision.READY
 
-        if not self.script.run('Restart'):
+        # 运行前的游戏恢复不受「重启任务未启用」限制：游戏没开时仍需拉起客户端，
+        # 与 fix 分支行为一致；异常重启的开关限制保留在 _request_error_restart
+        if not self.script.run('Restart', force=True):
             logger.warning('Restart task failed during runtime recovery')
             return ScriptRuntimeDecision.FAILED
 
