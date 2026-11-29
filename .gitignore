@@ -311,3 +311,6 @@ oas.bat
 
 # Local DraftDuel battle records, checkpoints and locks; template stays tracked.
 /data/DraftDuel/
+
+# OASX web console build output, downloaded by module/server/web_gui_updater.py at runtime
+/module/server/web/gui/
