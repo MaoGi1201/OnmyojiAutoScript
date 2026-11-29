@@ -252,10 +252,12 @@ class SwitchSoul(BaseTask, SwitchSoulAssets):
             self.screenshot()
             if cnt_click >= 4:
                 break
-            if self.appear_then_click(self.I_UI_CONFIRM, interval=0.8):
-                continue
             if self.ocr_appear_click_by_rule(self.O_SS_TEAM_NAME, self.I_SOU_CLICK_PRESENT, interval=1.5):
                 cnt_click += 1
+                # 点完切换确认一次：御魂被占用时每次点击都会弹「预设御魂重复使用」
+                self.screenshot()
+                if self.appear(self.I_UI_CONFIRM):
+                    self.ui_click_until_disappear(self.I_UI_CONFIRM, interval=1, timeout=10)
                 continue
         logger.info(f'Switch soul_one group {groupName} team {teamName}')
 
