@@ -7,7 +7,7 @@ from module.exception import GameStuckError
 from module.logger import logger
 from tasks.Component.GeneralBattle.config_general_battle import GeneralBattleConfig
 from tasks.Component.GeneralBattle.general_battle import BattleAction
-from tasks.GameUi.default_pages import settlement_random_click
+from tasks.GameUi.default_pages import clear_page_popups, settlement_random_click
 import tasks.ActivityShikigami.page as pages
 
 
@@ -148,6 +148,8 @@ class ExplorationAct:
             if not self._wait_exp(lambda: self.appear(self.I_CHECK_RECORDS),
                                   click=self.I_ENCOUNTER_TO_RECORDS):
                 raise GameStuckError('Cannot enter encounter shikigami records')
+            # 遭遇战是活动内的局部入口，硬点进式神录，不经过页面图，页面 hook 不会触发
+            clear_page_popups(self)
             if soul.enable_switch_exp_encounter_by_name:
                 names = soul.exp_encounter_group_team_name.split(',', 1)
                 if len(names) != 2 or not all(name.strip() for name in names):

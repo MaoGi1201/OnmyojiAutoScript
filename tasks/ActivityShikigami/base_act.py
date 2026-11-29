@@ -12,7 +12,7 @@ from module.exception import TaskEnd
 from module.logger import logger
 from tasks.ActivityShikigami.assets import ActivityShikigamiAssets
 from tasks.ActivityShikigami.config import ActivityShikigami, BATTLE_TYPES
-from tasks.GameUi.default_pages import settlement_random_click
+from tasks.GameUi.default_pages import clear_page_popups, settlement_random_click
 from tasks.Component.BaseActivity.base_activity import BaseActivity
 from tasks.Component.GeneralBattle.config_general_battle import GeneralBattleConfig
 from tasks.Component.GeneralBattle.general_battle import BattleAction, BattleContext, GeneralBattle
@@ -192,6 +192,8 @@ class BaseAct(GameUi, GeneralBattle, SwitchSoul, BaseActivity, ActivityShikigami
         conf.validate_switch_soul()
         logger.hr(f'Start switch soul: {action_type}', 2)
         self.ui_click(enter_button, stop=self.I_CHECK_RECORDS, interval=1)
+        # 活动内的式神录入口是硬点进去的，不经过页面图，进页面 hook 不会触发，这里补一次
+        clear_page_popups(self)
         if enable_name:
             group, team = getattr(conf, f'{action_type}_group_team_name').split(',', 1)
             self.run_switch_soul_by_name(group.strip(), team.strip())

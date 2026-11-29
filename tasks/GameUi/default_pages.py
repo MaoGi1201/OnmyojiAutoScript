@@ -176,6 +176,38 @@ def handle_activity_overlay(task) -> bool:
     return False
 
 
+def clear_page_popups(task, timeout: float = 6.0, interval: float = 0.6) -> bool:
+    """循环点击取消，直到两张取消图都不出现或超时。
+
+    未下载数据包时进入式神录 / 町中会弹出音频资源包、场景扩展包等模态弹窗，会拦截后续
+    点击。弹窗可能叠层、也可能晚于页面出现，所以按「小取消 → 大取消」反复点到
+    两张图都不在为止。
+
+    Args:
+        task: 当前任务实例（hook 注入）。
+        timeout: 最长清理时长，秒。
+        interval: 两次点击之间的间隔，秒。
+
+    Returns:
+        是否至少点过一次取消。
+    """
+
+    timer = Timer(timeout).start()
+    clicked = False
+    while not timer.reached():
+        task.screenshot()
+        # 小取消(上层小弹窗) → 大取消(音频资源包、场景扩展包)
+        hit = next((rule for rule in (GlobalGameAssets.I_UI_CANCEL_SAMLL, GlobalGameAssets.I_UI_CANCEL)
+                    if task.appear(rule)), None)
+        if hit is None:
+            return clicked                      # 两张都不在 => 清干净了
+        if task.appear_then_click(hit, interval=interval):
+            clicked = True
+            time.sleep(interval)                # 等关闭动画、让下层弹窗露出来
+    logger.warning(f'Clear page popups timeout ({timeout}s)')
+    return clicked
+
+
 # 登录页。
 page_login = Page(RestartAssets.I_LOGIN_8, category="global")
 page_login.add_enter_success_hooks(handle_login_page)
@@ -229,7 +261,8 @@ page_relax.connect(page_main, GameUiAssets.I_BACK_BROWN, key="page_relax->page_m
 page_shikigami_records = Page(GameUiAssets.I_CHECK_RECORDS, category="global")
 page_shikigami_records.add_enter_failure_hooks(conditional_action(condition=GameUiAssets.I_CHECK_MAIN,
                                                                   action=RestartAssets.C_LOGIN_SCROLL_CLOSE_AREA))
-page_shikigami_records.add_enter_success_hooks(GlobalGameAssets.I_UI_CANCEL, GlobalGameAssets.I_UI_CANCEL_SAMLL)
+# 进入式神录时弹「音频资源下载」提示，循环点到两张取消图都消失为止
+page_shikigami_records.add_enter_success_hooks(clear_page_popups)
 page_shikigami_records.connect(page_main, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_shikigami_records->page_main")
 page_main.connect(page_shikigami_records, GameUiAssets.I_MAIN_GOTO_SHIKIGAMI_RECORDS, key="page_main->page_shikigami_records")
 
@@ -322,6 +355,8 @@ page_main.connect(page_summon, GameUiAssets.I_MAIN_GOTO_SUMMON, key="page_main->
 
 # 町中主页。
 page_town = Page(GameUiAssets.I_CHECK_TOWN, category="global")
+# 未下载数据包时，从庭院进入町中时会弹出「场景扩展包下载」提示
+page_town.add_enter_success_hooks(GlobalGameAssets.I_UI_CANCEL_SAMLL)
 page_town.connect(page_main, GameUiAssets.I_TOWN_GOTO_MAIN, key="page_town->page_main")
 page_main.connect(page_town, GameUiAssets.I_MAIN_GOTO_TOWN, key="page_main->page_town")
 
