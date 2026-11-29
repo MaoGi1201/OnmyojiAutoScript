@@ -105,7 +105,7 @@
     "roiFront": "495,590,50,22",
     "roiBack": "495,590,120,100",
     "method": "Template matching",
-    "threshold": 0.7,
+    "threshold": 0.5,
     "profile": "High",
     "description": "庭院前往阴阳寮"
   },
