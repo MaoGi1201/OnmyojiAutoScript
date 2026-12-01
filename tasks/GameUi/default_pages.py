@@ -64,12 +64,12 @@ def handle_login_page(task) -> bool:
     return LoginService(config=task.config, device=task.device).app_handle_login()
 
 
-# 式神录 / 町中 弹窗取消图：小取消(上层小弹窗) → 大取消(音频资源包弹窗)
-POPUP_CANCEL_RULES: tuple = (GlobalGameAssets.I_UI_CANCEL_SAMLL, GlobalGameAssets.I_UI_CANCEL)
-
-
 def clear_page_popups(task, timeout: float = 6.0, interval: float = 0.6) -> bool:
     """循环点击取消，直到两张取消图都不出现或超时。
+
+    未下载数据包时进入式神录 / 町中会弹出音频资源包、场景扩展包等模态弹窗，会拦截后续
+    点击。弹窗可能叠层、也可能晚于页面出现，所以按「小取消 → 大取消」反复点到
+    两张图都不在为止。
 
     Args:
         task: 当前任务实例（hook 注入）。
@@ -84,7 +84,9 @@ def clear_page_popups(task, timeout: float = 6.0, interval: float = 0.6) -> bool
     clicked = False
     while not timer.reached():
         task.screenshot()
-        hit = next((rule for rule in POPUP_CANCEL_RULES if task.appear(rule)), None)
+        # 小取消(上层小弹窗) → 大取消(音频资源包、场景扩展包)
+        hit = next((rule for rule in (GlobalGameAssets.I_UI_CANCEL_SAMLL, GlobalGameAssets.I_UI_CANCEL)
+                    if task.appear(rule)), None)
         if hit is None:
             return clicked                      # 两张都不在 => 清干净了
         if task.appear_then_click(hit, interval=interval):
@@ -109,13 +111,8 @@ page_main.add_enter_success_hooks(
 page_shikigami_records = Page(GameUiAssets.I_CHECK_RECORDS, category="global")
 page_shikigami_records.add_enter_failure_hooks(conditional_action(condition=GameUiAssets.I_CHECK_MAIN,
                                                                   action=RestartAssets.C_LOGIN_SCROLL_CLOSE_AREA))
-# 进入式神录时有概率弹“音频资源下载”提示, 点击取消关闭
-# 循环点到两张取消图都消失为止（原写法为按图各点一次: 先 I_UI_CANCEL_SAMLL 再 I_UI_CANCEL）
-# page_shikigami_records.add_enter_success_hooks(GlobalGameAssets.I_UI_CANCEL_SAMLL, GlobalGameAssets.I_UI_CANCEL)
+# 进入式神录时有概率弹“音频资源下载”提示, 点击取消关闭，循环点到两张取消图都消失为止
 page_shikigami_records.add_enter_success_hooks(clear_page_popups)
-# 弹窗晚于页面出现时会挡住离开式神录的点击, 跳转失败时兜底再清一遍
-# page_shikigami_records.add_leave_failure_hooks(GlobalGameAssets.I_UI_CANCEL_SAMLL, GlobalGameAssets.I_UI_CANCEL)
-page_shikigami_records.add_leave_failure_hooks(clear_page_popups)
 page_shikigami_records.connect(page_main, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_shikigami_records->page_main")
 page_main.connect(page_shikigami_records, GameUiAssets.I_MAIN_GOTO_SHIKIGAMI_RECORDS, key="page_main->page_shikigami_records")
 
@@ -210,9 +207,7 @@ page_main.connect(page_summon, GameUiAssets.I_MAIN_GOTO_SUMMON, key="page_main->
 # 町中主页。
 page_town = Page(GameUiAssets.I_CHECK_TOWN, category="global")
 # 从庭院进入町中时有概率弹出“场景扩展包下载”提示, 点击取消关闭
-page_town.add_enter_success_hooks(GameUiAssets.I_TOWN_SCENE_PACK_CANCEL)
-# 弹窗晚于页面出现时会挡住离开町中的点击, 跳转失败时兜底再关一次
-page_town.add_leave_failure_hooks(GameUiAssets.I_TOWN_SCENE_PACK_CANCEL)
+page_town.add_enter_success_hooks(GlobalGameAssets.I_UI_CANCEL_SAMLL)
 page_town.connect(page_main, GameUiAssets.I_TOWN_GOTO_MAIN, key="page_town->page_main")
 page_main.connect(page_town, GameUiAssets.I_MAIN_GOTO_TOWN, key="page_main->page_town")
 
