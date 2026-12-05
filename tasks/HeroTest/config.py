@@ -49,4 +49,16 @@ class HeroTest(ConfigBase):
     scheduler: Scheduler = Field(default_factory=Scheduler)
     herotest: HeroTestConfig = Field(default_factory=HeroTestConfig)
     general_battle: GeneralBattleConfig = Field(default_factory=GeneralBattleConfig)
-    switch_soul_config: SwitchSoulConfig = Field(default_factory=SwitchSoulConfig)
+    yanwu_switch_soul_config: SwitchSoulConfig = Field(default_factory=SwitchSoulConfig)
+    mijing_switch_soul_config: SwitchSoulConfig = Field(default_factory=SwitchSoulConfig)
+    chuancheng_switch_soul_config: SwitchSoulConfig = Field(default_factory=SwitchSoulConfig)
+    mengxu_switch_soul_config: SwitchSoulConfig = Field(default_factory=SwitchSoulConfig)
+
+    def switch_soul_for(self, layer: Layer) -> SwitchSoulConfig:
+        """当前副本的御魂切换配置"""
+        return {
+            Layer.YANWU: self.yanwu_switch_soul_config,
+            Layer.MIJING: self.mijing_switch_soul_config,
+            Layer.CHUANCHENG: self.chuancheng_switch_soul_config,
+            Layer.MENGXU: self.mengxu_switch_soul_config,
+        }[layer]
