@@ -1,6 +1,7 @@
 from module.atom.image import RuleImage
 from module.atom.click import RuleClick
 from module.atom.long_click import RuleLongClick
+from module.atom.scatter import RuleScatter
 from module.atom.swipe import RuleSwipe
 from module.atom.ocr import RuleOcr
 from module.atom.list import RuleList
@@ -59,6 +60,8 @@ class GeneralBattleAssets:
 	C_RANDOM_BOTTOM = RuleClick(roi_front=(462,599,492,78), roi_back=(462,599,492,78), name="random_bottom")
 	# 整体随机点击 
 	C_RANDOM_ALL = RuleClick(roi_front=(42,94,1207,543), roi_back=(42,94,1207,543), name="random_all")
+	# 活动结算安全随机点击区域（多重心散射） 
+	C_SAFE_RANDOM_CLICK_AREA_ACT = RuleScatter(roi_front=(0,55,1281,664), roi_back=(0,55,1281,664), polygon=[(0, 55), (1280, 57), (1278, 718), (6, 718), (100, 636), (136, 642), (140, 689), (667, 687), (1197, 678), (1194, 81), (89, 83), (92, 626), (0, 706)], focus_count=8, functional=False, name="safe_random_click_area_act")
 
 
 	# Image Rule Assets

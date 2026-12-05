@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from copy import copy
 
 from module.base.timer import Timer
 from module.logger import logger
@@ -58,6 +59,24 @@ def random_click(
     if low is None or high is None:
         return click
     return [click for _ in range(random.randint(low, high))]
+
+
+def settlement_random_click(area=None) -> RuleClick:
+    """低密度任务使用四区域中的左右区域；高密度任务显式传入 Scatter。"""
+    if area is None:
+        enabled_areas = (
+            GeneralBattleAssets.C_RANDOM_LEFT,
+            GeneralBattleAssets.C_RANDOM_RIGHT,
+        )
+        area = random.choice(enabled_areas)
+    # 浅拷贝隔离单次结算的连点属性；scatter 沿用进入任务时生成的重心。
+    click = copy(area)
+    click.name = 'SETTLEMENT_RANDOM_CLICK'
+    click.burst_count = 1
+    click.burst_interval = (0.1, 0.2)
+    if random.random() < 0.15:
+        click.burst_count = random.randint(2, 3)
+    return click
 
 
 def handle_login_page(task) -> bool:

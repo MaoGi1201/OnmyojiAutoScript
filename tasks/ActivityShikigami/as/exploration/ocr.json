@@ -1,0 +1,11 @@
+[
+  {
+    "itemName": "event_fight_encounter_count",
+    "roiFront": "1063,621,68,31",
+    "roiBack": "1063,621,68,31",
+    "mode": "DigitCounter",
+    "method": "Default",
+    "keyword": "",
+    "description": ""
+  }
+]

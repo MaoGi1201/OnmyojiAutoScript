@@ -1,0 +1,56 @@
+[
+  {
+    "itemName": "remain_pass",
+    "roiFront": "1124,24,88,31",
+    "roiBack": "1124,24,88,31",
+    "mode": "Digit",
+    "method": "Default",
+    "keyword": "",
+    "description": "活动门票的剩余检测"
+  },
+  {
+    "itemName": "remain_boss",
+    "roiFront": "1189,669,78,30",
+    "roiBack": "1189,669,78,30",
+    "mode": "DigitCounter",
+    "method": "Default",
+    "keyword": "",
+    "description": "boss剩余攻击次数"
+  },
+  {
+    "itemName": "remain_ap100",
+    "roiFront": "1110,23,113,32",
+    "roiBack": "1110,23,113,32",
+    "mode": "Digit",
+    "method": "Default",
+    "keyword": "",
+    "description": "100体活动门票检测"
+  },
+  {
+    "itemName": "remain_penta_pass",
+    "roiFront": "948,13,93,34",
+    "roiBack": "948,13,93,34",
+    "mode": "Digit",
+    "method": "Default",
+    "keyword": "",
+    "description": "五倍卷剩余数量"
+  },
+  {
+    "itemName": "remain_ap_pass",
+    "roiFront": "1133,13,93,34",
+    "roiBack": "1133,13,93,34",
+    "mode": "Digit",
+    "method": "Default",
+    "keyword": "",
+    "description": "剩余体力门票"
+  },
+  {
+    "itemName": "fire",
+    "roiFront": "1080,530,192,190",
+    "roiBack": "1080,530,192,190",
+    "mode": "Full",
+    "method": "Default",
+    "keyword": "挑战",
+    "description": "活动通用挑战按钮（pass / ap / ap100），OCR 认到后裁成模板复用"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "itemName": "to_exploration",
+    "imageName": "exp_to_exploration.png",
+    "roiFront": "1016,200,78,46",
+    "roiBack": "933,126,324,307",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "探索入口"
+  },
+  {
+    "itemName": "exp_check_exploration",
+    "imageName": "exp_check_exploration.png",
+    "roiFront": "140,18,128,31",
+    "roiBack": "72,0,247,71",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "探索页面"
+  }
+]

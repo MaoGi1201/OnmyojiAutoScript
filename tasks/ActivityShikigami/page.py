@@ -1,92 +1,203 @@
-"""活动爬塔的静态页面图。
-只定义所有形态共享的骨架；连线与识别器的形态差异由各 Act 在 before_run 里改动。"""
+"""式神活动统一页面定义。"""
+
+import random
+import time
+
+from module.base.timer import Timer
+from module.exception import GamePageUnknownError
+from module.logger import logger
 from tasks.ActivityShikigami.assets import ActivityShikigamiAssets
-from tasks.Component.GeneralBattle.assets import GeneralBattleAssets
 from tasks.Component.RightActivity.assets import RightActivityAssets
-from tasks.GameUi.action import conditional_action
-from tasks.GameUi.default_pages import random_click
 from tasks.GameUi.page import (
     Page,
-    page_main,
-    sequence,
+    all_of,
+    any_of,
+    conditional_action,
+    not_,
     page_battle,
     page_battle_prepare,
-    page_reward,
     page_battle_result,
-    any_of,
+    page_main,
+    page_reward,
+    page_shikigami_records,
 )
 from tasks.GlobalGame.assets import GlobalGameAssets
 
-# 爬塔活动主界面
-page_act = Page(ActivityShikigamiAssets.I_TO_BATTLE_PASS)
+
+ACTIVITY_COLUMN_SWITCH_MAX_TRIES = 8
+ACTIVITY_AUXILIARY_SETTLE_SECONDS = 1.0
+
+
+def _settle_activity_auxiliary(task):
+    """附属界面出现后等待一秒，再用新截图确认并处理。"""
+    time.sleep(ACTIVITY_AUXILIARY_SETTLE_SECONDS)
+    task.screenshot()
+
+
+def find_activity_entry(task) -> bool:
+    """在庭院右侧栏目中寻找本期式神活动入口。"""
+    switched = 0
+    for _ in range(ACTIVITY_COLUMN_SWITCH_MAX_TRIES):
+        task.screenshot()
+        if not task.appear(task.I_CHECK_MAIN):
+            return False
+        if task.appear(ActivityShikigamiAssets.I_MAIN_GOTO_ACT):
+            return True
+        if task.appear(RightActivityAssets.I_TOGGLE_BUTTON):
+            _settle_activity_auxiliary(task)
+            if task.appear_then_click(RightActivityAssets.I_TOGGLE_BUTTON, interval=0):
+                switched += 1
+        time.sleep(0.5)
+
+    task.screenshot()
+    if task.appear(ActivityShikigamiAssets.I_MAIN_GOTO_ACT):
+        return True
+    logger.warning(
+        f'ActivityShikigami entry not found after switching columns {switched} times '
+        f'({ACTIVITY_COLUMN_SWITCH_MAX_TRIES} checks)'
+    )
+    raise GamePageUnknownError('Cannot find ActivityShikigami entry')
+
+
+def handle_activity_reward(task) -> bool:
+    if not task.appear(GlobalGameAssets.I_UI_REWARD):
+        return False
+    _settle_activity_auxiliary(task)
+    if not task.appear(GlobalGameAssets.I_UI_REWARD):
+        return False
+    logger.info('Clear activity reward page via ui_reward')
+    task.click(GlobalGameAssets.C_UI_REWARD, interval=0)
+    task.device.click_record_clear()
+    return True
+
+
+def handle_activity_close(task) -> bool:
+    if not task.appear(GlobalGameAssets.I_UI_BACK_RED):
+        return False
+    _settle_activity_auxiliary(task)
+    return task.appear_then_click(GlobalGameAssets.I_UI_BACK_RED, interval=0)
+
+
+def handle_activity_story(task) -> bool:
+    """处理剧情跳过按钮及其确认页面，两次操作前分别等待一秒。"""
+    if task.appear(ActivityShikigamiAssets.I_SKIP_BUTTON):
+        _settle_activity_auxiliary(task)
+        if not task.appear_then_click(ActivityShikigamiAssets.I_SKIP_BUTTON, interval=0):
+            return False
+        task.device.click_record_clear()
+        time.sleep(ACTIVITY_AUXILIARY_SETTLE_SECONDS)
+        task.screenshot()
+        if task.appear_then_click(ActivityShikigamiAssets.I_CONFIRM_SKIP, interval=0):
+            task.device.click_record_clear()
+        return True
+    if task.appear(ActivityShikigamiAssets.I_CONFIRM_SKIP):
+        _settle_activity_auxiliary(task)
+        return task.appear_then_click(ActivityShikigamiAssets.I_CONFIRM_SKIP, interval=0)
+    return False
+
+
+def handle_activity_overlay(task) -> bool:
+    """清理活动奖励、签到等附属页面，并等待活动主页稳定。"""
+    timer = Timer(15).start()
+    award_clicked = False
+    while not timer.reached():
+        task.screenshot()
+
+        if task.appear(GlobalGameAssets.I_UI_REWARD):
+            if not award_clicked:
+                _settle_activity_auxiliary(task)
+                if task.appear(GlobalGameAssets.I_UI_REWARD):
+                    logger.info('Clear activity award overlay via ui_reward')
+                    task.click(GlobalGameAssets.C_UI_REWARD, interval=0)
+                    task.device.click_record_clear()
+                    award_clicked = True
+            time.sleep(0.2)
+            continue
+
+        if task.appear(ActivityShikigamiAssets.I_ACTIVITY_SIGNIN_CLOSE):
+            _settle_activity_auxiliary(task)
+            if task.appear_then_click(ActivityShikigamiAssets.I_ACTIVITY_SIGNIN_CLOSE, interval=0):
+                logger.info('Close activity sign-in overlay')
+                task.device.click_record_clear()
+            time.sleep(0.2)
+            continue
+
+        if task.appear(ActivityShikigamiAssets.I_CHECK_BATTLE_MAIN):
+            # 主界面标志可能先于延迟弹窗出现，等待一秒后再确认稳定。
+            _settle_activity_auxiliary(task)
+            if task.appear(GlobalGameAssets.I_UI_REWARD) or \
+                    task.appear(ActivityShikigamiAssets.I_ACTIVITY_SIGNIN_CLOSE):
+                continue
+            if task.appear(ActivityShikigamiAssets.I_CHECK_BATTLE_MAIN):
+                logger.info('ActivityShikigami main page ready')
+                return True
+
+        time.sleep(0.2)
+
+    logger.warning('ActivityShikigami overlays did not finish within 15s')
+    return False
+
+
+# 活动主页和附属弹窗均由本任务自行识别、进入和处理。
+page_act = Page(
+    any_of(
+        ActivityShikigamiAssets.I_CHECK_BATTLE_MAIN,
+        GlobalGameAssets.I_UI_REWARD,
+        ActivityShikigamiAssets.I_ACTIVITY_SIGNIN_CLOSE,
+    ),
+    priority=70,
+)
+page_act.add_enter_success_hooks(handle_activity_overlay)
 page_act.add_enter_failure_hooks(
-    RightActivityAssets.I_TOGGLE_BUTTON,
-    conditional_action(GlobalGameAssets.I_UI_REWARD, random_click),
+    find_activity_entry,
+    handle_activity_reward,
+    handle_activity_close,
+    handle_activity_story,
 )
-page_act.connect(
-    page_main, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_act->page_main"
-)
-page_main.connect(
-    page_act, ActivityShikigamiAssets.I_MAIN_GOTO_ACT, key="page_main->page_act"
-)
-# 是否存在特殊活动界面标志(点击一次无法进入体力爬塔界面，存在中转界面的情况，False表示没有中转界面，True表示有中转界面)
-# 本期体力入口一步直达，无中转页；原值 True，需要中转时改回。
-special_act_Flag = False
+page_act.connect(page_main, GlobalGameAssets.I_UI_BACK_YELLOW, key='activity->main')
+page_main.connect(page_act, ActivityShikigamiAssets.I_MAIN_GOTO_ACT, key='main->activity')
 
-# 门票地图页：活动页点 as_to_battle_pass 抵达，再点 as_pass_map_goto_battle 进战斗页。
-page_act_pass_map = Page(ActivityShikigamiAssets.I_CHECK_PASS_MAP)
-if special_act_Flag:
-    # 特殊活动中转地图页面（与门票地图页同一块界面，只做别名）
-    # page_act_map = Page(ActivityShikigamiAssets.I_CHECK_PASS_MAP)
-    page_act_map = page_act_pass_map
-    page_act_map.connect(
-        page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_act_map->page_act"
-    )
-    page_act.connect(
-        page_act_map,
-        ActivityShikigamiAssets.I_TO_BATTLE_PASS,
-        key="page_act->page_act_map",
-    )
+# 当期探索玩法入口中间层。
+page_activity_exploration = Page(ActivityShikigamiAssets.I_EXP_CHECK_EXPLORATION)
+page_act.connect(page_activity_exploration, ActivityShikigamiAssets.I_TO_EXPLORATION,
+                 key='activity->exploration')
+page_activity_exploration.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW,
+                                  key='exploration->activity')
 
-# 体力爬塔页面
-page_act_ap = Page(ActivityShikigamiAssets.I_CLIMB_MODE_AP)
-# 存在特殊活动界面
-if special_act_Flag:
-    page_act_ap.connect(
-        page_act_map, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_act_ap->page_act_map"
-    )
-# 不存在特殊活动界面
-else:
-    page_act_ap.connect(
-        page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_act_ap->page_act"
-    )
-
-# 门票爬塔页面（战斗页）
-page_act_pass = Page(ActivityShikigamiAssets.I_CLIMB_MODE_PASS)
-# 门票地图页：活动页点 as_to_battle_pass 抵达，再点 as_pass_map_goto_battle 进战斗页。
-# page_act_pass_map = Page(ActivityShikigamiAssets.I_CHECK_PASS_MAP)
-page_act_pass.connect(
-    page_act_pass_map,
-    GlobalGameAssets.I_UI_BACK_YELLOW,
-    key="page_act_pass->page_act_pass_map",
+# 当期爬塔入口中间层：活动主页出边统一由 normal.setup_climb_pages() 声明。
+page_climb_main = Page(ActivityShikigamiAssets.I_CHECK_CLIMB_MAIN)
+page_climb_main.add_enter_success_hooks(handle_activity_overlay)
+page_climb_main.add_enter_failure_hooks(
+    find_activity_entry,
+    handle_activity_reward,
+    handle_activity_close,
+    handle_activity_story,
 )
-# 存在特殊活动界面
-# page_act_map 就是 page_act_pass_map，回程边已由上面那条覆盖
-if not special_act_Flag:
-    page_act_pass.connect(
-        page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_act_pass->page_act"
-    )
+page_climb_main.connect(page_act, GlobalGameAssets.I_UI_BACK_CIRCLE, key='climb_main->activity')
 
-# 100体爬塔页面
-page_act_ap100 = Page(ActivityShikigamiAssets.I_CHECK_AP100)
-# BOSS爬塔页面
-page_act_boss = Page(ActivityShikigamiAssets.I_CHECK_BATTLE_BOSS)
-page_act_boss.connect(
-    page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_act_boss->page_act"
-)
-# 本期只有体力入口，boss 入口先注释掉；恢复时取消注释即可。
-# page_act.connect(
-#     page_act_boss,
-#     ActivityShikigamiAssets.I_TO_BATTLE_BOSS,
-#     key="page_act->page_act_boss",
-# )
+# 当期爬塔四种战斗页面。
+# 体力 / 百体由活动主页直达、返回也回活动主页；门票仍经由爬塔主页、返回爬塔主页。
+page_climb_ap = Page(ActivityShikigamiAssets.I_CLIMB_MODE_AP)
+page_climb_ap.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='climb_ap->activity')
+
+# 门票页判据：出现门票页标题，且不同时处于体力界面。
+page_climb_pass = Page(all_of(
+    ActivityShikigamiAssets.I_CHECK_BATTLE_PASS,
+    not_(ActivityShikigamiAssets.I_CLIMB_MODE_AP),
+))
+page_climb_pass.connect(page_climb_main, GlobalGameAssets.I_UI_BACK_YELLOW, key='climb_pass->climb_main')
+
+page_climb_ap100 = Page(ActivityShikigamiAssets.I_CLIMB_MODE_AP100)
+page_climb_ap100.add_enter_failure_hooks(GlobalGameAssets.I_UI_BACK_RED)
+page_climb_ap100.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='climb_ap100->activity')
+
+page_climb_boss = Page(ActivityShikigamiAssets.I_CHECK_BATTLE_BOSS)
+page_climb_boss.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='climb_boss->activity')
+
+# 大富翁棋盘。
+page_rich_man = Page(ActivityShikigamiAssets.I_CHECK_RM_RICHMAN)
+page_rich_man.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='rich_man->activity')
+
+# 伪神降临沿用旧素材作为占位；下次复刻时整体替换 fakegod 子目录。
+page_fakegod_action = Page(ActivityShikigamiAssets.I_FG_CLIMB_MODE_PASS)
+page_fakegod_action.connect(page_act, GlobalGameAssets.I_UI_BACK_YELLOW, key='fakegod_action->activity')

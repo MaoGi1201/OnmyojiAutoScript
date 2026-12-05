@@ -1,0 +1,152 @@
+[
+  {
+    "itemName": "lock_1",
+    "imageName": "as_lock.png",
+    "roiFront": "899,654,22,26",
+    "roiBack": "711,627,378,87",
+    "method": "Template matching",
+    "threshold": 0.7,
+    "profile": "High",
+    "description": "阵容锁定图标1"
+  },
+  {
+    "itemName": "unlock_1",
+    "imageName": "as_unlock.png",
+    "roiFront": "899,655,22,23",
+    "roiBack": "703,622,362,95",
+    "method": "Template matching",
+    "threshold": 0.7,
+    "profile": "High",
+    "description": "阵容解锁图标1"
+  },
+  {
+    "itemName": "climb_mode_pass",
+    "imageName": "as_climb_mode_pass.png",
+    "roiFront": "1148,637,22,27",
+    "roiBack": "1118,510,119,186",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "活动爬塔标志"
+  },
+  {
+    "itemName": "climb_mode_ap",
+    "imageName": "as_climb_mode_ap.png",
+    "roiFront": "1143,637,90,29",
+    "roiBack": "1056,495,202,219",
+    "method": "Template matching",
+    "threshold": 0.7,
+    "profile": "High",
+    "description": "体力爬塔标志"
+  },
+  {
+    "itemName": "climb_mode_switch",
+    "imageName": "as_climb_mode_switch.png",
+    "roiFront": "1233,547,29,26",
+    "roiBack": "1174,511,104,82",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "切换按键"
+  },
+  {
+    "itemName": "climb_mode_ap100",
+    "imageName": "as_climb_mode_ap100.png",
+    "roiFront": "155,16,122,41",
+    "roiBack": "84,4,265,59",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "100体爬塔标志"
+  },
+  {
+    "itemName": "unlock_2",
+    "imageName": "as_ap_unlock.png",
+    "roiFront": "807,655,21,23",
+    "roiBack": "701,620,369,96",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "阵容解锁图标2"
+  },
+  {
+    "itemName": "lock_2",
+    "imageName": "as_ap_lock.png",
+    "roiFront": "807,652,23,26",
+    "roiBack": "688,613,385,104",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "阵容锁定图标2"
+  },
+  {
+    "itemName": "fight_penta_use",
+    "imageName": "climb_fight_penta_use.png",
+    "roiFront": "867,650,31,30",
+    "roiBack": "755,631,330,86",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "使用五倍卷"
+  },
+  {
+    "itemName": "fight_penta_disuse",
+    "imageName": "climb_fight_penta_disuse.png",
+    "roiFront": "867,650,31,30",
+    "roiBack": "746,629,330,86",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "不使用五倍卷"
+  },
+  {
+    "itemName": "check_climb_hard",
+    "imageName": "climb_check_climb_hard.png",
+    "roiFront": "1146,385,67,67",
+    "roiBack": "1042,359,238,129",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": ""
+  },
+  {
+    "itemName": "check_climb_easy",
+    "imageName": "climb_check_climb_easy.png",
+    "roiFront": "1146,274,67,67",
+    "roiBack": "1084,233,183,141",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": ""
+  },
+  {
+    "itemName": "useless_message_close",
+    "imageName": "climb_useless_message_close.png",
+    "roiFront": "1171,95,31,30",
+    "roiBack": "1042,68,179,170",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": ""
+  },
+  {
+    "itemName": "autofight",
+    "imageName": "climb_autofight.png",
+    "roiFront": "533,98,207,46",
+    "roiBack": "470,73,330,86",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": ""
+  },
+  {
+    "itemName": "orchi_select_none",
+    "imageName": "climb_orchi_select_none.png",
+    "roiFront": "180,520,38,39",
+    "roiBack": "0,505,240,65",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "未选御魂"
+  }
+]

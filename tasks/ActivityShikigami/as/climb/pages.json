@@ -1,0 +1,83 @@
+[
+  {
+    "itemName": "to_battle_main",
+    "imageName": "as_to_battle_main.png",
+    "roiFront": "820,460,100,29",
+    "roiBack": "757,319,265,255",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "进入爬塔主界面"
+  },
+  {
+    "itemName": "to_battle_boss",
+    "imageName": "as_to_battle_boss.png",
+    "roiFront": "1063,295,110,33",
+    "roiBack": "989,232,235,176",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "进入首领战斗页面"
+  },
+  {
+    "itemName": "battle_main_to_records",
+    "imageName": "as_battle_main_to_records.png",
+    "roiFront": "1015,560,39,42",
+    "roiBack": "674,539,439,157",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "从爬塔主界面进入式神录"
+  },
+  {
+    "itemName": "check_battle_pass",
+    "imageName": "as_check_battle_pass.png",
+    "roiFront": "154,16,134,40",
+    "roiBack": "142,2,157,67",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "爬塔主界面标志"
+  },
+  {
+    "itemName": "to_battle_climb",
+    "imageName": "climb_to_battle_climb.png",
+    "roiFront": "721,346,17,31",
+    "roiBack": "301,113,851,590",
+    "method": "Template matching",
+    "threshold": 0.7,
+    "description": ""
+  },
+  {
+    "itemName": "check_climb_main",
+    "imageName": "climb_check_climb_main.png",
+    "roiFront": "594,3,134,40",
+    "roiBack": "582,0,157,67",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": ""
+  },
+  {
+    "itemName": "check_battle_boss",
+    "imageName": "climb_check_battle_boss.png",
+    "roiFront": "154,16,134,40",
+    "roiBack": "142,2,157,67",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "首领战斗界面标志"
+  },
+  {
+    "itemName": "to_battle_ap100",
+    "imageName": "climb_to_battle_ap100.png",
+    "roiFront": "409,456,97,31",
+    "roiBack": "285,419,316,109",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "进入百体战斗页面"
+  },
+  {
+    "itemName": "to_battle_ap",
+    "imageName": "climb_to_battle_ap.png",
+    "roiFront": "377,338,51,131",
+    "roiBack": "244,280,339,213",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "进入体力战斗页面"
+  }
+]
