@@ -127,6 +127,8 @@ class DemonEncounterAssets:
 	# Ocr Rule Assets
 	# 计数已经开启多少的 
 	O_DE_COUNTER = RuleOcr(roi=(1204,685,48,34), area=(1204,685,48,34), mode="DigitCounter", method="Default", keyword="", name="de_counter")
+	# 今日挑战次数(剩余/总)
+	O_DE_CHALLENGE = RuleOcr(roi=(687,65,68,34), area=(540,60,220,42), mode="DigitCounter", method="Default", keyword="", name="de_challenge")
 
 
 	# Click Rule Assets

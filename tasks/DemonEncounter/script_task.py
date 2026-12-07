@@ -48,8 +48,18 @@ class ScriptTask(GameUi, GeneralBattle, DemonEncounterAssets, SwitchSoul):
             self.goto_page(page_shikigami_records)
             self.checkout_soul()
         self.goto_page(page_rwt)
+        if not self._check_challenge_count():
+            logger.info('No challenge count left today, finish DemonEncounter')
+            self.goto_page(page_main)
+            self.set_next_run(task='DemonEncounter', success=False, finish=True)
+            raise TaskEnd('DemonEncounter')
         self.execute_lantern()
         self.execute_boss()
+        # 一天最多两次挑战机会, 打完一把回逢魔大地图扫一次次数, 还有(1/2)就再打一把
+        self.goto_page(page_rwt)
+        if self._check_challenge_count():
+            logger.hr('Start next boss battle', 1)
+            self.execute_boss()
         self.goto_page(page_main)
         self.set_next_run(task='DemonEncounter', success=True, finish=False)
         raise TaskEnd('DemonEncounter')
@@ -67,6 +77,22 @@ class ScriptTask(GameUi, GeneralBattle, DemonEncounterAssets, SwitchSoul):
             self.run_switch_soul_by_name(group, team)
             return
         logger.error(f'Unknown switch soul conf: group[{group}], team[{team}]')
+
+    def _check_challenge_count(self) -> bool:
+        """
+        读地图顶部的「今日挑战次数」，返回 True 表示还有挑战次数。
+        显示为 剩余/总: 1/1=还能打一次, 0/1=没次数了;
+        DigitCounter 解析出的 current 即左侧的剩余次数。
+        """
+        for _ in range(3):
+            self.screenshot()
+            current, _remain, total = self.O_DE_CHALLENGE.ocr(self.device.image)
+            if total > 0:
+                logger.info(f'Demon encounter challenge count: {current}/{total}')
+                return current > 0
+            sleep(1)
+        logger.warning('Challenge count not recognized, assume attempts remain')
+        return True
 
     def execute_boss(self):
         """
