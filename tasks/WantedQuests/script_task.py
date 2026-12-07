@@ -145,27 +145,65 @@ class ScriptTask(WQExplore, SecretScriptTask, WantedQuestsAssets):
         self.ui_click(self.I_TRACE_TRUE, self.I_TRACE_FALSE)
         self.ui_click_until_disappear(self.I_UI_BACK_RED)
 
+    def interval_not_set(self) -> bool:
+        """scheduler 的成功间隔保持默认(1天)、或填了非正数时，视为没有设置间隔。"""
+        interval = self.config.wanted_quests.scheduler.success_interval
+        return interval <= timedelta(0) or interval == timedelta(days=1)
+
+    def next_refresh_datetime(self, after: datetime) -> datetime:
+        """返回 after 之后最近的一个悬赏刷新时间点(5:00 / 18:00)。"""
+        for days in (0, 1, 2):
+            date = after.date() + timedelta(days=days)
+            for refresh_time in (time(hour=5), time(hour=18)):
+                candidate = datetime.combine(date, refresh_time)
+                if candidate > after:
+                    return candidate
+        raise ValueError(f'No refresh time after {after}')
+
+    def before_end_run_datetime(self, before_end: time) -> datetime:
+        """下一次刷新时间减去 before_end，也就是"刷新前多久执行"。
+
+        算出来的时间如果已经过去(上一趟跑了很久跨过了这个点)，就顺延到再下一个刷新点，
+        不会像旧的按钟点分窗口那样整场跳过。
+        """
+        before_end_delta = timedelta(hours=before_end.hour, minutes=before_end.minute, seconds=before_end.second)
+        now = datetime.now()
+        refresh = self.next_refresh_datetime(now)
+        for _ in range(8):
+            target = refresh - before_end_delta
+            if target > now:
+                return target
+            refresh = self.next_refresh_datetime(refresh)
+        return refresh - before_end_delta
+
+    def next_fixed_run_datetime(self) -> datetime:
+        """没有设置间隔时的固定执行时间：早上9点、晚上18点01分。
+
+        早上5点刷新、晚上18点刷新，所以：
+        - 5点到18点01分之间执行，下一次都是当天18点01分；
+        - 18点01分之后执行，当晚的悬赏已经跑过，下一次直接到次日9点；
+        - 凌晨0点到5点执行，早上的悬赏还没刷新，下一次就是当天9点。
+        """
+        now = datetime.now()
+        now_time = now.time()
+        if now_time >= time(hour=18, minute=1):
+            return datetime.combine(now.date() + timedelta(days=1), time(hour=9))
+        if now_time < time(hour=5):
+            return datetime.combine(now.date(), time(hour=9))
+        return datetime.combine(now.date(), time(hour=18, minute=1))
+
     def next_run(self):
         before_end: time = self.get_config().before_end
-        if before_end == time(hour=0, minute=0, second=0):
-            self.set_next_run(task='WantedQuests', success=True, finish=True)
+        if before_end != time(hour=0, minute=0, second=0):
+            # 配置了"刷新前多久执行": 以5点/18点刷新时间为基准倒推
+            self.set_next_run(task='WantedQuests', server=False, target=self.before_end_run_datetime(before_end))
             return
-        time_delta = timedelta(hours=-before_end.hour, minutes=-before_end.minute, seconds=-before_end.second)
-        now_datetime = datetime.now()
-        now_time = now_datetime.time()
-        if time(hour=5) <= now_time < time(hour=18):
-            # 如果是在5点到18点之间，那就设定下一次运行的时间为第二天的5点 + before_end
-            next_run_datetime = datetime.combine(now_datetime.date() + timedelta(days=1), time(hour=5))
-            next_run_datetime = next_run_datetime + time_delta
-        elif time(hour=18) <= now_time < time(hour=23, minute=59, second=59):
-            # 如果是在18点到23点59分59秒之间，那就设定下一次运行的时间为第二天的18点 + before_end
-            next_run_datetime = datetime.combine(now_datetime.date() + timedelta(days=1), time(hour=18))
-            next_run_datetime = next_run_datetime + time_delta
-        else:
-            # 如果是在0点到5点之间，那就设定下一次运行的时间为今天的18点 + before_end
-            next_run_datetime = datetime.combine(now_datetime.date(), time(hour=18))
-            next_run_datetime = next_run_datetime + time_delta
-        self.set_next_run(task='WantedQuests', target=next_run_datetime)
+        if not self.interval_not_set():
+            # 设置了间隔时间(如8小时): 按间隔顺延
+            self.set_next_run(task='WantedQuests', success=True, finish=True, server=False)
+            return
+        # 没有设置间隔: 固定卡刷新时间执行，不按 scheduler 的间隔累加(会漂移，接不上晚上18点那场)
+        self.set_next_run(task='WantedQuests', server=False, target=self.next_fixed_run_datetime())
 
     def pre_work(self):
         """
