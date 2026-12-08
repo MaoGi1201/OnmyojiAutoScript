@@ -27,6 +27,33 @@
     "description": "庭院探索标志"
   },
   {
+    "itemName": "main_oboro_icon",
+    "imageName": "page_main_oboro_icon.png",
+    "roiFront": "718,244,22,24",
+    "roiBack": "150,90,760,280",
+    "method": "Template matching",
+    "threshold": 0.7,
+    "description": "庭院探索入口的胧车挂机图标(遮挡标志)"
+  },
+  {
+    "itemName": "oboro_pause",
+    "imageName": "page_oboro_pause.png",
+    "roiFront": "1167,621,73,69",
+    "roiBack": "1134,576,146,140",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "胧车挂机进行中界面的暂停按钮"
+  },
+  {
+    "itemName": "oboro_settle_confirm",
+    "imageName": "page_oboro_settle_confirm.png",
+    "roiFront": "1034,585,69,71",
+    "roiBack": "1003,546,130,146",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "胧车探索结算界面的确认按钮"
+  },
+  {
     "itemName": "main_goto_town",
     "imageName": "page_main_goto_town.png",
     "roiFront": "706,249,61,57",

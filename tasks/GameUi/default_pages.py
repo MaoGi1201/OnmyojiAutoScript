@@ -15,6 +15,7 @@ from tasks.GameUi.chess_battle import (
     handle_chess_result_page,
 )
 from tasks.GameUi.draft_duel_navigation import handle_draft_duel_exit
+from tasks.GameUi.oboro_navigation import handle_main_goto_exploration
 from tasks.Pets.assets import PetsAssets
 from typing import Union
 
@@ -322,7 +323,7 @@ page_town.connect(page_hyakkiyakou, GameUiAssets.I_TOWN_GOTO_HYAKKIYAKOU, key="p
 page_exploration = Page(GameUiAssets.I_CHECK_EXPLORATION, category="global")
 page_exploration.connect(page_main, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_exploration->page_main")
 page_exploration.add_enter_failure_hooks(ExplorationAssets.I_E_OPEN_FOLDER)
-page_main.connect(page_exploration, GameUiAssets.I_MAIN_GOTO_EXPLORATION, key="page_main->page_exploration")
+page_main.connect(page_exploration, handle_main_goto_exploration, key="page_main->page_exploration")
 
 # 探索区域页面。
 page_awake_zones = Page(GameUiAssets.I_CHECK_AWAKE, category="global")
