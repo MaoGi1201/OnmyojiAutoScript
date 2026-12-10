@@ -6,6 +6,7 @@
     "roiBack": "1164,134,83,393",
     "method": "Template matching",
     "threshold": 0.7,
+    "profile": "High",
     "description": "庭院进入活动"
   },
   {
@@ -15,15 +16,17 @@
     "roiBack": "1141,27,86,43",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "右上跳过按钮"
   },
   {
     "itemName": "check_battle_main",
     "imageName": "as_check_battle_main.png",
-    "roiFront": "168,10,141,41",
-    "roiBack": "144,0,192,69",
+    "roiFront": "296,283,33,78",
+    "roiBack": "196,126,261,391",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "活动主界面标志"
   },
   {
@@ -33,6 +36,7 @@
     "roiBack": "656,397,231,124",
     "method": "Template matching",
     "threshold": 0.8,
+    "profile": "High",
     "description": "确认跳过"
   },
   {
@@ -42,6 +46,7 @@
     "roiBack": "1034,29,241,260",
     "method": "Template matching",
     "threshold": 0.7,
+    "profile": "High",
     "description": "活动签到附属页面关闭按钮"
   }
 ]
